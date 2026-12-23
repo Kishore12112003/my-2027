@@ -1,6 +1,6 @@
 // Keeps My 2027 working offline. The page itself is fetched fresh when online,
 // so updates arrive on the next open; everything else is served from the cache.
-const V = 'my2027-v1';
+const V = 'my2027-v2';
 const FONTS = 'my2027-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -16,7 +16,15 @@ self.addEventListener('activate', e => {
   );
 });
 
-const keep = (cache, req, res) => { const copy = res.clone(); caches.open(cache).then(c => c.put(req, copy)); return res; };
+// Only keep good answers: an error page must never be saved and replayed offline.
+// Font files come back "opaque" (cross-site, no-cors), so those are allowed too.
+const keep = (cache, req, res) => {
+  if (res.ok || (res.type === 'opaque' && cache === FONTS)) {
+    const copy = res.clone();
+    caches.open(cache).then(c => c.put(req, copy));
+  }
+  return res;
+};
 
 self.addEventListener('fetch', e => {
   const req = e.request;

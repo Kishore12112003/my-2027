@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lZY/0OGjXaZ/d1xfAoL/jfU8L3JVkfIoUKJod0booEQ=' 'sha256-KgRd/n2SoWVkrv1y6/yykUXqyrQ7NxwkeX+15wVauuY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My 2027</title>
 <meta name="description" content="Habits, plans, goals, journal and money for 2027, with Blacky the cat.">
@@ -392,15 +394,30 @@ const MC=['#cbc4d8','#d2c4ea','#f2d3da','#f7d2a8','#f4cf63'];
 const SLOTS={head:'Hat',face:'Glasses',neck:'Collar or bow',body:'Outfit'};
 const OUT={food:['Food & drinks','#e48a43','M5 11h14M6 11a6 6 0 0 0 12 0M9 7c0-1 1-2 1-3M13 7c0-1 1-2 1-3'],rent:['Rent & bills','#5c88ba','M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z'],move:['Transport','#7d66ae','M7 17V8a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v9zM7 13h10M9 20l-1 1M15 20l1 1'],shop:['Shopping','#cf6b75','M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0'],fun:['Fun','#d39a2b','M12 3l2.6 5.6 6 .7-4.5 4 1.2 6L12 16.4 6.7 19.3l1.2-6-4.5-4 6-.7z'],learn:['Learning','#2f6b55','M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5'],health:['Health','#d4707a','M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'],other:['Other','#857b71','M6 12h.01M12 12h.01M18 12h.01']};
 const INC={free:['Freelance','#2f6b55','M4 8h16v11H4zM9 8V6h6v2M4 13h16'],job:['Internship or job','#5c88ba','M12 4a4 4 0 1 1 0 8a4 4 0 0 1 0-8M5 20a7 7 0 0 1 14 0'],trade:['Trading','#7d66ae','M4 17l5-5 4 3 7-8M15 7h5v5'],gift:['Gift','#cf6b75','M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0'],other:['Other','#857b71','M6 12h.01M12 12h.01M18 12h.01']};
+const S=v=>typeof v==='string'?v:'';
+const N=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d};
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+const objs=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[];
+const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+/* Every value read back from storage is checked here before the page uses it. */
 function fix(p){
- p.habits=(p.habits||[]).map(h=>h.name==='Breath-hold training'?{...h,name:PREP.name,detail:PREP.detail}:h);
- p.money={...structuredClone(DEF.money),...(p.money||{})};
- for(const k of ['log','tx'])if(!Array.isArray(p.money[k]))p.money[k]=[];
- if(!p.money.log.length&&+p.money.janSaved>0)p.money.log=[{id:'start',date:today(),amt:+p.money.janSaved,note:'Starting balance'}];
- p.pet={...structuredClone(DEF.pet),...(p.pet||{})};
- if(p.pet.name==='Mochi')p.pet.name='Blacky';
- if(!Array.isArray(p.pet.items))p.pet.items=[];
- if(!p.pet.wear||typeof p.pet.wear!=='object')p.pet.wear={};
+ p.name=S(p.name)||'Kishore';
+ p.habits=objs(p.habits).map(h=>h.name==='Breath-hold training'?{...h,name:PREP.name,detail:PREP.detail}:h)
+  .map(h=>({...h,id:S(h.id)||'h'+nid(),name:S(h.name),detail:S(h.detail),color:/^#[0-9a-f]{6}$/i.test(h.color)?h.color:COLORS[0]}));
+ p.goals=objs(p.goals).map(g=>({...g,id:S(g.id)||'g'+nid(),title:S(g.title),note:S(g.note),pct:N(g.pct,0,100,0)}));
+ const M=p.money={...structuredClone(DEF.money),...obj(p.money)};
+ for(const k of ['target','loanTotal','loanPaid','janGoal','janSaved','budget'])M[k]=N(M[k],0,1e9,DEF.money[k]);
+ M.months=Object.fromEntries(Object.entries(obj(M.months)).filter(([k])=>/^\d{4}-\d{2}$/.test(k)).map(([k,v])=>[k,N(v,0,1e9,0)]));
+ M.log=objs(M.log).filter(t=>isDate(t.date)).map(t=>({...t,id:S(t.id)||nid(),amt:N(t.amt,-1e9,1e9,0),note:S(t.note)}));
+ M.tx=objs(M.tx).filter(t=>isDate(t.date)&&(t.kind==='in'||t.kind==='out')).map(t=>({...t,id:S(t.id)||nid(),amt:N(t.amt,0,1e9,0),cat:Object.hasOwn(t.kind==='in'?INC:OUT,t.cat)?t.cat:'other',note:S(t.note)}));
+ if(!M.log.length&&M.janSaved>0)M.log=[{id:'start',date:today(),amt:M.janSaved,note:'Starting balance'}];
+ const P=p.pet={...structuredClone(DEF.pet),...obj(p.pet)};
+ P.name=S(P.name)||'Blacky';if(P.name==='Mochi')P.name='Blacky';
+ P.lastFed=isDate(P.lastFed)?P.lastFed:'';
+ for(const k of ['streak','best','tokens'])P[k]=N(P[k],0,1e6,k==='tokens'?1:0);
+ P.items=objs(P.items).filter(i=>typeof i.src==='string'&&/^(data:image\/(png|webp|jpeg|gif);base64,|\/_blob\/[\w-]+$)/.test(i.src))
+  .map(i=>({...i,id:S(i.id)||'i'+nid(),name:S(i.name),slot:Object.hasOwn(SLOTS,i.slot)?i.slot:'body'}));
+ P.wear=Object.fromEntries(Object.entries(obj(P.wear)).filter(([k,v])=>Object.hasOwn(SLOTS,k)&&typeof v==='string'));
  return p;
 }
 
@@ -414,6 +431,8 @@ try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){prof=fix({...stru
 const blank=()=>({habits:{},water:0,mood:0,energy:50,good:['','',''],note:'',events:[]});
 const peek=k=>days[k]||blank();
 const day=k=>days[k]||(days[k]=blank());
+function fixDay(v){v=obj(v);const b=blank();return {...b,...v,habits:obj(v.habits),water:N(v.water,0,8,0),mood:N(v.mood,0,5,0),energy:N(v.energy,0,100,50),good:Array.isArray(v.good)?[0,1,2].map(i=>S(v.good[i])):b.good,note:S(v.note),events:objs(v.events).map(e=>({...e,id:S(e.id)||nid(),time:S(e.time),title:S(e.title),done:!!e.done}))}}
+days=obj(days);for(const k of Object.keys(days)){if(isDate(k))days[k]=fixDay(days[k]);else delete days[k]}
 
 /* ---------- saving ---------- */
 const timers={},chain={},touched={},dirty=new Set();
@@ -452,7 +471,7 @@ async function initDb(){
   soft();
  },fail);
  db.collection(`data/users/${id}`).where('kind','==','day').onSnapshot(q=>{
-  for(const s of q.docs){const v=structuredClone(s.data());if(v.date&&fresh(v.date)&&!dirty.has(v.date))days[v.date]={...blank(),...v}}
+  for(const s of q.docs){const v=structuredClone(s.data());if(isDate(v.date)&&fresh(v.date)&&!dirty.has(v.date))days[v.date]=fixDay(v)}
   if(!q.metadata.fromCache){got.d=true;done()}
   soft();
  },fail);
