@@ -1,6 +1,6 @@
 // Keeps My 2027 working offline. The page itself is fetched fresh when online,
 // so updates arrive on the next open; everything else is served from the cache.
-const V = 'my2027-v2';
+const V = 'my2027-v3';
 const FONTS = 'my2027-fonts';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
