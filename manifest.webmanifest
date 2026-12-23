@@ -1,0 +1,16 @@
+{
+  "name": "My 2027 planner",
+  "short_name": "My 2027",
+  "description": "Habits, plans, goals, journal and money for 2027, with Blacky the cat.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3eee7",
+  "theme_color": "#f3eee7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
